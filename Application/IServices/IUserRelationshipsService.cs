@@ -1,5 +1,3 @@
-using Application.Dtos.Relationship;
-
 namespace Application.IServices;
 
 public interface IUserRelationshipsService

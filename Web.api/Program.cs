@@ -1,7 +1,3 @@
-using DotNetEnv;
-using Web.api.Configurations;
-using Web.api.MiddleWare;
-
 namespace Web.api;
 
 public class Program
@@ -14,16 +10,18 @@ public class Program
         builder.Configuration.AddEnvironmentVariables();
 
         builder.Services.AddControllers();
-        builder.Services.AddOpenApi();
         builder.Services.AddEndpointsApiExplorer();
+
+        builder.Services.AddFluentValidationAutoValidation();
+
+        builder.Services.AddValidatorsFromAssembly(typeof(ApplicationUserDtoValidator).Assembly);
 
         builder.Services.AddSwaggerGen();
 
-        builder.Services.AddDbConfigurations(builder.Configuration);
-        
-        builder.Services.AddServiceConfigurations();
-        builder.Services.AddSwaggerConfigs();
-        builder.Services.AddLocalizationConfig();
+        builder.Services
+            .AddDbConfigurations(builder.Configuration)
+            .AddServiceConfigurations()
+            .AddSwaggerConfigs();
 
         var app = builder.Build();
 
@@ -33,9 +31,7 @@ public class Program
         app.UseMiddleware<ErrorHandlingMiddleware>();
 
         app.UseHttpsRedirection();
-        
-        app.UseRequestLocalization();
-        
+
         app.UseAuthorization();
 
         app.MapControllers();

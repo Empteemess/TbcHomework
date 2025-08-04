@@ -1,6 +1,3 @@
-using Application.Dtos.PhoneInfo;
-using Domain.Entities;
-
 namespace Application.Mappers;
 
 public static class PhoneInfoMappers
@@ -16,7 +13,7 @@ public static class PhoneInfoMappers
     public static IEnumerable<PhoneInfoDto> ToPhoneInfosDto(this IEnumerable<PhoneInfo> phoneInfo)
     {
         var mappedPhoneInfo = phoneInfo
-            .Select(ph => new PhoneInfoDto() { PhoneType = ph.PhoneType, PhoneNumber = ph.PhoneNumber });
+            .Select(ph => new PhoneInfoDto { PhoneType = ph.PhoneType, PhoneNumber = ph.PhoneNumber });
         
         return mappedPhoneInfo;
     }

@@ -1,8 +1,3 @@
-using Application.Dtos.ApplicationUser;
-using Application.IServices;
-using Microsoft.AspNetCore.Mvc;
-using Swashbuckle.AspNetCore.Annotations;
-
 namespace Web.api.Controllers;
 
 [ApiController]
@@ -61,7 +56,10 @@ public class UserController : ControllerBase
     [SwaggerOperation
     (
         Summary = "Add Application User",
-        OperationId = "AddApplicationUser"
+        OperationId = "AddApplicationUser",
+        Description = @"Add User 
+                      (Genders -> Male , Female .)
+                      (PhoneTypes -> Mobile , Office , Home.)"
     )]
     public async Task<IActionResult> AddApplicationUser([FromBody] ApplicationUserDto applicationUser)
     {
@@ -78,19 +76,6 @@ public class UserController : ControllerBase
     public async Task<IActionResult> EditApplicationUser([FromBody] EditApplicationUserDto editApplicationUserDto)
     {
         await _userService.EditApplicationUserAsync(editApplicationUserDto);
-        return NoContent();
-    }
-
-    [HttpPut("image")]
-    [SwaggerOperation
-    (
-        Summary = "Remove or Update Application User",
-        Description = "If ImagePath is null, the user image will be set to defaultImage. If ImagePath is provided, the user image will be updated accordingly.",
-        OperationId = "RemoveOrUpdateApplicationUser"
-    )]
-    public async Task<IActionResult> RemoveOrUpdateApplicationUserImage([FromBody] ImageRequestDto imageRequestDto)
-    {
-        await _userService.RemoveOrAddApplicationUserImageAsync(imageRequestDto);
         return NoContent();
     }
 }

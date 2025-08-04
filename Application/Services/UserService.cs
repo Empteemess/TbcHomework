@@ -1,24 +1,12 @@
-using System.Net;
-using Application.Dtos.ApplicationUser;
-using Application.Dtos.UserRelationship;
-using Application.IServices;
-using Application.Mappers;
-using Domain.CustomExceptions;
-using Domain.Entities;
-using Domain.IRepositories;
-using Microsoft.Extensions.Configuration;
-
 namespace Application.Services;
 
 public class UserService : IUserService
 {
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IConfiguration _configuration;
 
-    public UserService(IUnitOfWork unitOfWork, IConfiguration configuration)
+    public UserService(IUnitOfWork unitOfWork)
     {
         _unitOfWork = unitOfWork;
-        _configuration = configuration;
     }
 
     public IEnumerable<GetApplicationUserDto> FilterApplicationUser(FilterDto filterDto)
@@ -28,7 +16,7 @@ public class UserService : IUserService
         var filteredUsers = FilterUsers(filterDto, users);
 
         var pagingResult = filteredUsers
-            .Skip((filterDto.QurrentPage - 1) * filterDto.UserQuantity)
+            .Skip((filterDto.CurrentPage - 1) * filterDto.UserQuantity)
             .Take(filterDto.UserQuantity)
             .Select(x => x.ToGetApplicationUser())
             .ToList();
@@ -83,7 +71,6 @@ public class UserService : IUserService
                 UserId = relationship.TargetUserId,
                 FirstName = relationship.TargetUser?.FirstName ?? String.Empty,
                 LastName = relationship.TargetUser?.LastName ?? String.Empty,
-                Image = relationship.TargetUser?.Image ?? String.Empty,
             };
             allRelationships.Add(relationDto);
         }
@@ -95,7 +82,6 @@ public class UserService : IUserService
                 UserId = relationship.SourceUserId,
                 FirstName = relationship.SourceUser?.FirstName ?? String.Empty,
                 LastName = relationship.SourceUser?.LastName ?? String.Empty,
-                Image = relationship.SourceUser?.Image ?? String.Empty,
             };
             allRelationships.Add(relationDto);
         }
@@ -129,7 +115,7 @@ public class UserService : IUserService
     {
         if (editApplicationUserDto is null) throw new IdentityException("You must update minimum One Field");
 
-        var applicationUser = await _unitOfWork.UserManager.FindByIdAsync($"{editApplicationUserDto.UserId}");
+        var applicationUser = await _unitOfWork.UserRepository.GetUserByIdAsync(editApplicationUserDto.UserId);
 
         if (applicationUser is null) throw new IdentityException("Application", (int)HttpStatusCode.NotFound);
 
@@ -137,15 +123,5 @@ public class UserService : IUserService
 
         await _unitOfWork.UserManager.UpdateAsync(mappedApplicationUser);
     }
-
-    public async Task RemoveOrAddApplicationUserImageAsync(ImageRequestDto imageRequestDto)
-    {
-        var applicationUser = await _unitOfWork.UserManager.FindByIdAsync($"{imageRequestDto.UserId}");
-
-        if (applicationUser is null) throw new IdentityException("Application", (int)HttpStatusCode.NotFound);
-
-        applicationUser.Image = imageRequestDto.ImagePath ?? _configuration["DEFAULT_IMAGE"];
-
-        await _unitOfWork.UserManager.UpdateAsync(applicationUser);
-    }
 }
+

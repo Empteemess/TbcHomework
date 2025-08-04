@@ -1,9 +1,3 @@
-using System.Net;
-using Application.Dtos.Relationship;
-using Application.IServices;
-using Domain.CustomExceptions;
-using Domain.IRepositories;
-
 namespace Application.Services;
 
 public class UserRelationshipsService : IUserRelationshipsService
@@ -51,12 +45,12 @@ public class UserRelationshipsService : IUserRelationshipsService
 
     private async Task UserCheckerAsync(int sourceUserId, int targetUserId)
     {
-        var sourceUser = await _unitOfWork.UserManager.FindByIdAsync($"{sourceUserId}");
+        var sourceUser = await _unitOfWork.UserRepository.GetUserByIdAsync(sourceUserId);
 
         if (sourceUser is null)
             throw new IdentityException($"{sourceUserId}", (int)HttpStatusCode.NotFound);
 
-        var targetUser = await _unitOfWork.UserManager.FindByIdAsync($"{targetUserId}");
+        var targetUser = await _unitOfWork.UserRepository.GetUserByIdAsync(targetUserId);;
 
         if (targetUser is null)
             throw new IdentityException($"{targetUserId}", (int)HttpStatusCode.NotFound);

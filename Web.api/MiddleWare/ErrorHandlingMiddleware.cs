@@ -1,7 +1,3 @@
-using System.Net;
-using Domain.CustomExceptions;
-using Microsoft.EntityFrameworkCore;
-
 namespace Web.api.MiddleWare;
 
 public class ErrorHandlingMiddleware : IMiddleware
@@ -12,48 +8,52 @@ public class ErrorHandlingMiddleware : IMiddleware
         {
             await next.Invoke(context);
         }
-        catch (IdentityException exception)
-        {
-            context.Response.StatusCode = exception.StatusCode;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                Error = exception.Message
-            });
-        }
-        catch (DbUpdateConcurrencyException exception)
-        {
-            context.Response.StatusCode = (int)HttpStatusCode.Conflict;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                Error = "A concurrency conflict occurred.",
-                Details = exception.Message
-            });
-        }
-        catch (DbUpdateException exception)
-        {
-            context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                Error = "A database update error occurred.",
-                Details = exception.InnerException?.Message ?? exception.Message
-            });
-        }
-        catch (NotFoundException exception)
-        {
-            context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                Error = "A database update error occurred.",
-                Details = exception.InnerException?.Message ?? exception.Message
-            });
-        }
         catch (Exception exception)
         {
-            context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-            await context.Response.WriteAsJsonAsync(new
-            {
-                Error = exception.Message
-            });
+            await HandleExceptionAsync(context, exception);
         }
+    }
+
+    private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    {
+        var (statusCode, errorDetails) = exception switch
+        {
+            IdentityException exc => (exc.StatusCode, new ErrorDetails
+            {
+                ErrorType = "Identity Service Error",
+                Message = exc.Message
+            }),
+            DbUpdateConcurrencyException dbUpdateConcEx => ((int)HttpStatusCode.Conflict, new ErrorDetails
+            {
+                ErrorType = "Data Update Conflict Error",
+                Message = dbUpdateConcEx.Message,
+            }),
+
+            DbUpdateException dbUpdateEx => ((int)HttpStatusCode.BadRequest, new ErrorDetails
+            {
+                ErrorType = "Data Update Error",
+                Message = dbUpdateEx.Message,
+            }),
+            NotFoundException dbUpdateEx => ((int)HttpStatusCode.NotFound, new ErrorDetails
+            {
+                ErrorType = "Data Update Error",
+                Message = dbUpdateEx.Message,
+            }),
+
+            _ => (StatusCodes.Status500InternalServerError, new ErrorDetails
+            {
+                ErrorType = "Server Error",
+                Message = exception.Message,
+            })
+        };
+
+        context.Response.StatusCode = statusCode;
+
+        await context.Response.WriteAsJsonAsync(errorDetails, new JsonSerializerOptions()
+        {
+            PropertyNameCaseInsensitive = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = true
+        });
     }
 }

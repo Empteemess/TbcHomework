@@ -1,9 +1,3 @@
-using Application.Dtos.Relationship;
-using Application.IServices;
-using Application.Services;
-using Microsoft.AspNetCore.Mvc;
-using Swashbuckle.AspNetCore.Annotations;
-
 namespace Web.api.Controllers;
 
 [ApiController]

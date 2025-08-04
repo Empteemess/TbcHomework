@@ -1,8 +1,3 @@
-using Domain.Entities;
-using Infrastructure.Data;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-
 namespace Web.api.Configurations;
 
 public static class DbConfigurations

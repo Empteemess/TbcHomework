@@ -1,8 +1,3 @@
-using Domain.Entities;
-using Domain.IRepositories;
-using Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
-
 namespace Infrastructure.Repositories;
 
 public class UserRepository : IUserRepository
@@ -29,7 +24,8 @@ public class UserRepository : IUserRepository
             .Include(u => u.Connections)
             .ThenInclude(c => c.TargetUser) 
             .Include(u => u.ConnectedBy)
-            .ThenInclude(c => c.SourceUser) 
+            .ThenInclude(c => c.SourceUser)
+            .Include(x => x.PhoneInfos)
             .FirstOrDefaultAsync(x => x.Id == userId);
         
         return users;

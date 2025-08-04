@@ -1,5 +1,3 @@
-using Domain.Enums;
-
 namespace Domain.IRepositories;
 
 public interface IUserRelationshipsRepository

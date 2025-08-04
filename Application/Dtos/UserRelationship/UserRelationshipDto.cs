@@ -1,5 +1,3 @@
-using Domain.Enums;
-
 namespace Application.Dtos.UserRelationship;
 
 public class UserRelationshipDto

@@ -1,5 +1,3 @@
-using Microsoft.OpenApi.Models;
-
 namespace Web.api.Configurations;
 
 public static class SwaggerConfigs

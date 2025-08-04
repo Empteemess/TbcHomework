@@ -1,7 +1,3 @@
-using Application.Dtos.ApplicationUser;
-using Application.Dtos.UserRelationship;
-using Domain.Entities;
-
 namespace Application.Mappers;
 
 public static class ApplicationUserMappers
@@ -16,8 +12,6 @@ public static class ApplicationUserMappers
             UserName = applicationUserDto.PersonalId,
             PersonalId = applicationUserDto.PersonalId,
             BirthDate = applicationUserDto.BirthDate,
-            CityIdentifier = applicationUserDto.CityIdentifier,
-            Image = applicationUserDto.Image,
             PhoneInfos = applicationUserDto.PhoneInfos?.ToPhoneInfos().ToList() ?? [],
         };
 
@@ -32,8 +26,6 @@ public static class ApplicationUserMappers
         applicationUser.Gender = editApplicationUserDto.Gender ?? applicationUser.Gender;
         applicationUser.PersonalId = editApplicationUserDto.PersonalId ?? applicationUser.PersonalId;
         applicationUser.BirthDate = editApplicationUserDto.BirthDate ?? applicationUser.BirthDate;
-        applicationUser.CityIdentifier = editApplicationUserDto.CityIdentifier ?? applicationUser.CityIdentifier;
-        applicationUser.Image = editApplicationUserDto.Image ?? applicationUser.Image;
         applicationUser.PhoneInfos =
             editApplicationUserDto.PhoneInfos?.ToPhoneInfos().ToList() ?? applicationUser.PhoneInfos;
 
@@ -49,9 +41,8 @@ public static class ApplicationUserMappers
             Gender = applicationUser.Gender,
             PersonalId = applicationUser.PersonalId,
             BirthDate = applicationUser.BirthDate,
-            CityIdentifier = applicationUser.CityIdentifier,
-            Image = applicationUser.Image,
             PhoneInfos = applicationUser.PhoneInfos?.ToPhoneInfosDto() ?? [],
+
         };
 
         return getApplicationUserDto;
@@ -66,10 +57,7 @@ public static class ApplicationUserMappers
             Gender = applicationUser.Gender,
             PersonalId = applicationUser.PersonalId,
             BirthDate = applicationUser.BirthDate,
-            CityIdentifier = applicationUser.CityIdentifier,
-            Image = applicationUser.Image,
             PhoneInfos = applicationUser.PhoneInfos?.ToPhoneInfosDto() ?? [],
-            Relationships = fullRelationshipDto
         };
 
         return getApplicationUserDto;

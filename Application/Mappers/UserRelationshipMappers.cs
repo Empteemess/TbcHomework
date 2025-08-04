@@ -1,7 +1,3 @@
-using Application.Dtos.ApplicationUser;
-using Application.Dtos.UserRelationship;
-using Domain.Entities;
-
 namespace Application.Mappers;
 
 public static class UserRelationshipMappers
